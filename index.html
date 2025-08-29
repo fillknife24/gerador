@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rei do Valorant Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #7f1d1d 50%, #000000 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(220, 38, 38, 0.5);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #fca5a5, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: rgba(252, 165, 165, 0.8);
+            font-size: 0.875rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .vip-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(to right, #d97706, #b45309);
+            color: white;
+            font-weight: bold;
+            padding: 1.5rem 2rem;
+            border-radius: 1rem;
+            text-decoration: none;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vip-button:hover {
+            background: linear-gradient(to right, #b45309, #92400e);
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .vip-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-12deg);
+            transition: left 1s ease;
+        }
+
+        .vip-button:hover::before {
+            left: 100%;
+        }
+
+        .vip-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .vip-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .vip-text {
+            font-size: 1.25rem;
+        }
+
+        .vip-subtitle {
+            font-size: 0.875rem;
+            color: #fef3c7;
+            margin-top: 0.5rem;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 640px) {
+            .buttons-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .generate-button {
+            background: linear-gradient(to right, #dc2626, #b91c1c);
+            color: white;
+            font-weight: bold;
+            padding: 1.5rem 2rem;
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-button:hover:not(:disabled) {
+            background: linear-gradient(to right, #b91c1c, #991b1b);
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .generate-button:disabled {
+            background: linear-gradient(to right, #374151, #1f2937);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generate-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-12deg);
+            transition: left 1s ease;
+        }
+
+        .generate-button:hover:not(:disabled)::before {
+            left: 100%;
+        }
+
+        .button-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .button-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .button-text {
+            font-size: 1.25rem;
+        }
+
+        .button-subtitle {
+            font-size: 0.875rem;
+            color: #fecaca;
+            margin-top: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .loading-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 2px solid transparent;
+            border-top: 2px solid #ef4444;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: #fca5a5;
+            font-size: 1.125rem;
+        }
+
+        .accounts-container {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            border: 1px solid rgba(220, 38, 38, 0.5);
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .accounts-header {
+            background: linear-gradient(to right, rgba(127, 29, 29, 0.8), rgba(0, 0, 0, 0.8));
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .accounts-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .accounts-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #fca5a5;
+        }
+
+        .accounts-title-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .clear-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .clear-button:hover {
+            background: #b91c1c;
+        }
+
+        .clear-icon {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .accounts-list {
+            padding: 1.5rem;
+            max-height: 24rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .account-item {
+            background: rgba(127, 29, 29, 0.3);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .account-item:hover {
+            background: rgba(127, 29, 29, 0.5);
+            border-color: rgba(185, 28, 28, 0.5);
+        }
+
+        .account-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-region {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .region-br {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .region-eua {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fecaca;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .account-credentials {
+            font-family: 'Courier New', monospace;
+            color: #fecaca;
+            font-size: 1rem;
+            word-break: break-all;
+            user-select: all;
+        }
+
+        .username {
+            color: #fca5a5;
+        }
+
+        .password {
+            color: #fca5a5;
+        }
+
+        .copy-button {
+            padding: 0.5rem;
+            background: rgba(220, 38, 38, 0.5);
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .copy-button:hover {
+            background: rgba(185, 28, 28, 0.5);
+        }
+
+        .copy-icon {
+            width: 1rem;
+            height: 1rem;
+            color: #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .empty-title {
+            color: rgba(248, 113, 113, 0.8);
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-subtitle {
+            color: rgba(239, 68, 68, 0.6);
+            font-size: 1rem;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid rgba(220, 38, 38, 0.3);
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            color: rgba(248, 113, 113, 0.7);
+            font-size: 0.875rem;
+        }
+
+        .footer-content p {
+            margin-bottom: 0.25rem;
+        }
+
+        @media (max-width: 640px) {
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 0.75rem;
+            }
+            
+            .vip-text, .button-text {
+                font-size: 1.125rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .copy-button {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1 class="title">Rei do Valorant Generator</h1>
+            <p class="subtitle">Gere contas aleatórias para suas necessidades</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- VIP Access Button -->
+        <a href="https://restorecord.com/verify/Manchester%20Valorant" target="_blank" rel="noopener noreferrer" class="vip-button">
+            <div class="vip-content">
+                <svg class="vip-icon" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M5 16L3 14l5.5-5.5L10 10l4-4 6 6-1.5 1.5L12 7l-2.5 2.5L15 15l-1.5 1.5L8 11l-3 5z"/>
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <span class="vip-text">Ganhe Acesso Vip</span>
+            </div>
+            <div class="vip-subtitle">Desbloqueie recursos exclusivos</div>
+        </a>
+
+        <!-- Generator Buttons -->
+        <div class="buttons-grid">
+            <button class="generate-button" onclick="generateAccounts('BR')" id="btnBR">
+                <div class="button-content">
+                    <svg class="button-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    <span class="button-text">Gerar Conta Valorant BR</span>
+                </div>
+                <div class="button-subtitle">Região: Brasil</div>
+            </button>
+
+            <button class="generate-button" onclick="generateAccounts('EUA')" id="btnEUA">
+                <div class="button-content">
+                    <svg class="button-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                    <span class="button-text">Gerar Conta Valorant EUA</span>
+                </div>
+                <div class="button-subtitle">Região: Estados Unidos</div>
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading" style="display: none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <span class="loading-text">Gerando contas...</span>
+            </div>
+        </div>
+
+        <!-- Accounts List -->
+        <div id="accountsContainer" class="accounts-container" style="display: none;">
+            <div class="accounts-header">
+                <div class="accounts-title">
+                    <svg class="accounts-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.5-12h-3c0 0-1.5 4-3 4s-3-4-3-4H7.5L5 16h2.5v6h4v-6h2v6h4z"/>
+                    </svg>
+                    <span class="accounts-title-text">Contas Geradas (<span id="accountCount">0</span>)</span>
+                </div>
+                <button class="clear-button" onclick="clearAccounts()">
+                    <svg class="clear-icon" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                    <span>Limpar</span>
+                </button>
+            </div>
+            <div id="accountsList" class="accounts-list"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+            <div class="empty-title">Nenhuma conta gerada ainda</div>
+            <div class="empty-subtitle">Clique em um dos botões acima para gerar contas</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <p>⚠️ Este é um gerador de exemplo para fins educacionais</p>
+            <p>Use apenas para testes e desenvolvimento</p>
+        </div>
+    </div>
+
+    <script>
+        let accounts = [];
+        let isGenerating = false;
+
+        // Arrays para gerar usernames aleatórios
+        const prefixes = [
+            'Shadow', 'Phoenix', 'Viper', 'Sage', 'Jett', 'Reyna', 'Raze', 'Breach',
+            'Omen', 'Brimstone', 'Cypher', 'Sova', 'Killjoy', 'Skye', 'Yoru', 'Astra',
+            'KAY/O', 'Chamber', 'Neon', 'Fade', 'Harbor', 'Gekko', 'Deadlock', 'Iso',
+            'Clove', 'Vyse', 'Elite', 'Apex', 'Nova', 'Storm', 'Blaze', 'Frost',
+            'Thunder', 'Stealth', 'Venom', 'Titan', 'Ghost', 'Razor', 'Hunter', 'Sniper'
+        ];
+
+        const suffixes = [
+            'Gamer', 'Pro', 'Master', 'Legend', 'Hero', 'Warrior', 'Hunter', 'Slayer',
+            'Ace', 'King', 'Queen', 'Beast', 'Demon', 'Angel', 'Star', 'Fire',
+            'Ice', 'Storm', 'Shadow', 'Light', 'Dark', 'Wild', 'Swift', 'Bold',
+            'Sharp', 'Quick', 'Strong', 'Brave', 'Smart', 'Cool', 'Hot', 'Cold'
+        ];
+
+        // Função para gerar username aleatório
+        function generateUsername() {
+            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+            const number = Math.floor(Math.random() * 9999) + 1;
+            return `${prefix}${suffix}${number}`;
+        }
+
+        // Função para gerar senha aleatória
+        function generatePassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+            let password = '';
+            for (let i = 0; i < 12; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+
+        // Função para gerar contas
+        function generateAccounts(region) {
+            if (isGenerating) return;
+            
+            isGenerating = true;
+            document.getElementById('btnBR').disabled = true;
+            document.getElementById('btnEUA').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            
+            setTimeout(() => {
+                const newAccounts = [];
+                const accountCount = Math.floor(Math.random() * 5) + 3; // Gera entre 3 e 7 contas
+                
+                for (let i = 0; i < accountCount; i++) {
+                    newAccounts.push({
+                        id: Date.now().toString() + i,
+                        username: generateUsername(),
+                        password: generatePassword(),
+                        region: region
+                    });
+                }
+                
+                accounts = [...newAccounts, ...accounts];
+                updateAccountsList();
+                
+                isGenerating = false;
+                document.getElementById('btnBR').disabled = false;
+                document.getElementById('btnEUA').disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }, 1500);
+        }
+
+        // Função para atualizar a lista de contas
+        function updateAccountsList() {
+            const accountsList = document.getElementById('accountsList');
+            const accountsContainer = document.getElementById('accountsContainer');
+            const emptyState = document.getElementById('emptyState');
+            const accountCount = document.getElementById('accountCount');
+            
+            if (accounts.length === 0) {
+                accountsContainer.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            accountsContainer.style.display = 'block';
+            emptyState.style.display = 'none';
+            accountCount.textContent = accounts.length;
+            
+            accountsList.innerHTML = accounts.map(account => `
+                <div class="account-item">
+                    <div class="account-content">
+                        <div class="account-info">
+                            <span class="account-region ${account.region === 'BR' ? 'region-br' : 'region-eua'}">
+                                ${account.region}
+                            </span>
+                            <div class="account-credentials">
+                                <span class="username">👤 ${account.username}</span>:<span class="password">${account.password}</span>
+                            </div>
+                        </div>
+                        <button class="copy-button" onclick="copyToClipboard('${account.username}:${account.password}')" title="Copiar">
+                            <svg class="copy-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Função para copiar texto
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Feedback visual opcional
+                console.log('Texto copiado:', text);
+            }).catch(err => {
+                console.error('Erro ao copiar:', err);
+            });
+        }
+
+        // Função para limpar lista
+        function clearAccounts() {
+            accounts = [];
+            updateAccountsList();
+        }
+
+        // Inicializar a página
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAccountsList();
+        });
+    </script>
+</body>
+</html>
